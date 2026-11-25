@@ -13,3 +13,4 @@ session-*
 
 # crash dumps
 *.stackdump
+.claude/settings.local.json
