@@ -13,8 +13,17 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-theme="aguia">
-  <div id="map"></div>
-  <div id="map-watermark">S.L. BENFICA</div>
+  <div id="map-stage">
+    <div id="map"></div>
+    <div id="map-watermark">S.L. BENFICA</div>
+    <div id="faq-btn"></div>
+  </div>
+
+  <!-- Latest photos -->
+  <details id="latest" hidden open>
+    <summary>Últimas fotos</summary>
+    <div id="latest-photos"></div>
+  </details>
 
   <!-- Theme picker -->
   <div id="theme-picker">
@@ -32,9 +41,6 @@
       <button data-theme="aguia">    <span class="swatch"></span><span class="label">Águia ✦</span>   <span class="desc">Experimental</span></button>
     </div>
   </div>
-
-  <!-- FAQ button -->
-  <div id="faq-btn"></div>
 
   <!-- FAQ overlay -->
   <div id="faq-overlay">

@@ -87,6 +87,43 @@ function esc(s) {
   }[c]));
 }
 
+// ── Latest photos ───────────────────────────────────────────
+function showLatestPhotos(photos) {
+  // The fetcher stores UTC calendar dates, but insertion order can vary by batch.
+  const latest = photos.filter(({ post }) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(post.date)) return false;
+    const date = new Date(post.date);
+    return Number.isFinite(date.getTime()) && date.toISOString().startsWith(post.date);
+  }).sort((a, b) => b.post.date.localeCompare(a.post.date)).slice(0, 10);
+  if (!latest.length) return;
+
+  const panel = document.getElementById('latest');
+  const strip = document.getElementById('latest-photos');
+  latest.forEach(({ post, marker }) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const image = document.createElement('img');
+    image.src = post.thumb;
+    image.alt = '';
+    const caption = document.createElement('span');
+    caption.textContent = post.caption || 'Ver no mapa';
+    const date = document.createElement('time');
+    date.dateTime = post.date;
+    date.textContent = post.date.split('-').reverse().join('/');
+    button.append(image, caption, date);
+    button.addEventListener('click', () => {
+      cluster.zoomToShowLayer(marker, () => marker.openPopup());
+    });
+    marker.on('popupopen', () => button.setAttribute('aria-current', 'true'));
+    marker.on('popupclose', () => button.removeAttribute('aria-current'));
+    strip.append(button);
+  });
+
+  panel.hidden = false;
+  panel.addEventListener('toggle', () => map.invalidateSize());
+  map.invalidateSize();
+}
+
 // ── Markers ─────────────────────────────────────────────────
 const cluster = L.markerClusterGroup({ maxClusterRadius: 40 });
 const allMarkers = [];
@@ -94,6 +131,7 @@ const allMarkers = [];
 fetch('data.json')
   .then(r => r.json())
   .then(posts => {
+    const photos = [];
     posts.forEach(post => {
       if (!post.lat || !post.lng) return;
 
@@ -120,9 +158,11 @@ fetch('data.json')
       marker._thumb = thumb;
       allMarkers.push(marker);
       cluster.addLayer(marker);
+      photos.push({ post, marker });
     });
 
     map.addLayer(cluster);
+    showLatestPhotos(photos);
   })
   .catch(err => console.error('Failed to load data.json:', err));
 
